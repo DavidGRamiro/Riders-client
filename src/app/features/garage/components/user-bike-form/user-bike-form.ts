@@ -4,7 +4,7 @@ import {
   inject,
   signal,
 } from "@angular/core";
-import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { ReactiveFormsModule} from "@angular/forms";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import { lucideShieldCheck } from "@ng-icons/lucide";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
@@ -22,6 +22,7 @@ import { toast } from "@spartan-ng/brain/sonner";
 import { Bike } from "../../services";
 import { firstValueFrom } from "rxjs";
 import { HlmTextarea } from "@spartan-ng/helm/textarea";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
   selector: "app-user-bike-form",
@@ -46,9 +47,25 @@ import { HlmTextarea } from "@spartan-ng/helm/textarea";
   providers: [provideIcons({ lucideShieldCheck })],
 })
 export class UserBikeForm {
-  private _bikeService = inject(Bike);
 
-  private registerModel = signal<BikeForm>({
+  /** Categorias de motos */
+  protected readonly categories = [
+    { id: "trail", label: "Trail / Adv" },
+    { id: "naked", label: "Naked" },
+    { id: "sport", label: "Sport / R" },
+    { id: "custom", label: "Custom" },
+    { id: "touring", label: "Touring" },
+    { id: "scooter", label: "Scooter" },
+    { id: "scrambler", label: "Scrambler" },
+    { id: "cafe_racer", label: "Cafe Racer" },
+  ];
+
+  /** Servicio */
+  private _bikeService = inject(Bike);
+  /**Control de tipo de moto seleccionada */
+  private typeSelected = signal<string>("");
+  /** Modelo de formulario */
+  private initialModel = {
     brand: "",
     model: "",
     type: "",
@@ -58,8 +75,10 @@ export class UserBikeForm {
     kilometers: 0,
     color: "",
     alternative_text: "",
-  });
+  }
+  private registerModel = signal<BikeForm>(this.initialModel);
 
+  /** Configuracion de formulario */
   public registerForm = form(
     this.registerModel,
     (schema) => {
@@ -72,13 +91,23 @@ export class UserBikeForm {
       submission: {
         action: async (field) => {
           try {
-            const body = field as unknown as BikeForm;
-            console.log(body);
+            if(this.typeSelected() === ''){
+              toast.warning("Debes seleccionar la categoría de la moto.")
+              return;
+            }
+            const body = field().value() as unknown as BikeForm; 
+            body.type = this.typeSelected();
+            
             await firstValueFrom(this._bikeService.registerBike(body));
-            toast.success("Monntura creada correctamente");
-          } catch (_) {
+            toast.success("Montura creada correctamente");
+            this._resetForm();
+            // Limpia los inputs del formulario, es decir, los marca como unttoched/dirty
+            field().reset();
+          } catch (error) {
+            const err = error as HttpErrorResponse
             toast.error(
-              "Ha ocurrido un error al intentar dar de alta la montura",
+              err.error?.error ??
+              "Error en el servidor, inténtelo de nuevo más tarde",
             );
           }
         },
@@ -86,15 +115,14 @@ export class UserBikeForm {
     },
   );
 
-  protected readonly categories = [
-    { id: "trail", label: "Trail / Adv" },
-    { id: "naked", label: "Naked" },
-    { id: "sport", label: "Sport / R" },
-    { id: "custom", label: "Custom / Scrambler" },
-  ];
+  /** Evento de seleccion de diferentes tipos de moto */
+  public onTypeChange(category : {id: string, label: string}){
+    this.typeSelected.set(category.id)
+  }
 
-  protected readonly licenses = [
-    { id: "a", label: "Permiso A (Sin restricción)" },
-    { id: "a2", label: "Carnet A2 (35 kW)" },
-  ];
+  /** Limpia el formulario */
+  private _resetForm(){
+    this.registerModel.set({...this.initialModel})
+    this.typeSelected.set('')
+  }
 }

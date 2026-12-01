@@ -11,7 +11,7 @@
 
   <div hlmCardContent class="flex flex-col gap-6">
     <fieldset hlmFieldSet>
-      <legend hlmFieldLegend variant="label" class="font-mono text-xs uppercase tracking-widest">
+      <legend hlmFieldLegend variant="label" class="font-mono text-xs uppercase tracking-widest text-muted-foreground">
         01 // Datos Básicos
       </legend>
 
@@ -34,17 +34,17 @@
 
         <hlm-field>
           <label hlmFieldLabel for="garage-year">Año fabricación.</label>
-          <input hlmInput id="garage-year" type="text" inputmode="numeric" [formField]="registerForm.year" />
+          <input hlmInput id="garage-year" type="number" inputmode="numeric" [formField]="registerForm.year" />
         </hlm-field>
 
         <hlm-field>
           <label hlmFieldLabel for="garage-displacement">Cilindrada (cc)</label>
-          <input hlmInput id="garage-displacement" type="text" [formField]="registerForm.engine_cc" />
+          <input hlmInput id="garage-displacement" type="number" [formField]="registerForm.engine_cc" />
         </hlm-field>
 
         <hlm-field>
           <label hlmFieldLabel for="garage-power">Potencia (CV)</label>
-          <input hlmInput id="garage-power" type="text" [formField]="registerForm.engine_power" />
+          <input hlmInput id="garage-power" type="number" [formField]="registerForm.engine_power" />
         </hlm-field>
       </hlm-field-group>
 
@@ -59,7 +59,7 @@
     </fieldset>
 
     <fieldset hlmFieldSet>
-      <legend hlmFieldLegend variant="label" class="font-mono text-xs uppercase tracking-widest">
+      <legend hlmFieldLegend variant="label" class="font-mono text-xs uppercase tracking-widest text-muted-foreground">
         02 // Categoría &amp; Configuración
       </legend>
 
@@ -67,7 +67,7 @@
         <hlm-field-title>Tipología de Conducción</hlm-field-title>
         <hlm-toggle-group variant="outline" spacing="2" class="grid w-full grid-cols-2 gap-2">
           @for (category of categories; track category.id) {
-          <button hlmToggleGroupItem type="button" [value]="category.id" class="w-full justify-between px-3 text-xs">
+          <button hlmToggleGroupItem type="button" [value]="category.id" class="w-full justify-between px-3 text-xs" (click)="onTypeChange(category)">
             {{ category.label }}
           </button>
           }
@@ -76,12 +76,12 @@
     </fieldset>
 
     <fieldset hlmFieldSet>
-      <legend hlmFieldLegend variant="label" class="font-mono text-xs uppercase tracking-widest">
+      <legend hlmFieldLegend variant="label" class="font-mono text-xs uppercase tracking-widest text-muted-foreground">
         03 // Fotografía &amp; Sensores
       </legend>
 
       <hlm-field>
-        <label hlmFieldLabel for="garage-photo">Fotografía Principal de Portada</label>
+        <label hlmFieldLabel for="garage-photo" class="text-muted-foreground">Fotografía Principal de Portada</label>
         <input hlmInput id="garage-photo" type="file" accept="image/*" />
         <hlm-field-description>Resolución recomendada: 1920x1080px (máx 15MB)</hlm-field-description>
       </hlm-field>
