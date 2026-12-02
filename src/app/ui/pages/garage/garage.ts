@@ -23,7 +23,6 @@ interface GarageTab {
   readonly id: GarageTabId;
   readonly label: string;
   readonly icon: string;
-  readonly count: number | null;
   readonly target: string;
 }
 @Component({
@@ -56,35 +55,30 @@ export class Garage {
       id: 'bikes',
       label: 'Mis Motos & Ficha Técnica',
       icon: 'lucideBike',
-      count: 2,
       target: 'garage-bikes',
     },
     {
       id: 'created',
       label: 'Rutas Creadas',
       icon: 'lucideRoute',
-      count: 14,
       target: 'garage-created',
     },
     {
       id: 'saved',
       label: 'Rutas Guardadas & Siguiendo',
       icon: 'lucideBookmark',
-      count: 38,
       target: 'garage-saved',
     },
     {
       id: 'events',
       label: 'Próximos Eventos & Kedadas',
       icon: 'lucideCalendarDays',
-      count: 3,
       target: 'garage-events',
     },
     {
       id: 'maintenance',
       label: 'Mantenimiento & Logs',
       icon: 'lucideWrench',
-      count: null,
       target: 'garage-maintenance',
     },
   ];
