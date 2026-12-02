@@ -98,7 +98,7 @@ export class UserBikeForm {
             const body = field().value() as unknown as BikeForm; 
             body.type = this.typeSelected();
             
-            await firstValueFrom(this._bikeService.registerBike(body));
+            await firstValueFrom(this._bikeService.createBike(body));
             toast.success("Montura creada correctamente");
             this._resetForm();
             // Limpia los inputs del formulario, es decir, los marca como unttoched/dirty
