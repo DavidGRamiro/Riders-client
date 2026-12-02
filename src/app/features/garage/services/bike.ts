@@ -27,7 +27,7 @@ export class Bike {
 
   /** Obtener la lista de todas las motocicletas del usuario */
   public getListBikes() : Observable<any>{
-    return this._http.get(`motorcycle/}`)
+    return this._http.get(`motorcycle/`)
   }
 
   /** Obtener el detalle de una motocicleta del usuario. */
@@ -39,4 +39,5 @@ export class Bike {
   public setPrimaryBike(bikeId : number) : Observable<any>{
     return this._http.patch(`motorcycle/${bikeId}/set-primary`, {})
   }
+
 }
