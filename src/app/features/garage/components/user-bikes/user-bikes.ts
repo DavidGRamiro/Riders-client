@@ -2,6 +2,10 @@ import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBatteryCharging, lucideCamera, lucideCircleDot, lucideCloudUpload, lucideFuel, lucideGauge, lucideSlidersHorizontal } from '@ng-icons/lucide';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmProgressImports } from '@spartan-ng/helm/progress';
 
 
 
@@ -10,7 +14,14 @@ const imageUrl = (id: string, width = 1400) =>
 
 @Component({
   selector: 'app-user-bikes',
-  imports: [NgOptimizedImage, NgIcon,],
+  imports: [
+    NgOptimizedImage,
+    NgIcon,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmCardImports,
+    HlmProgressImports,
+  ],
   templateUrl: './user-bikes.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
