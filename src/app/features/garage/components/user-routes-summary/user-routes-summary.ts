@@ -2,6 +2,9 @@ import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowRight, lucideBike, lucideClock, lucideDownload, lucideHeart, lucideMountain } from '@ng-icons/lucide';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
 
 
 const imageUrl = (id: string, width = 1400) =>
@@ -9,7 +12,13 @@ const imageUrl = (id: string, width = 1400) =>
 
 @Component({
   selector: 'app-user-routes-summary',
-  imports: [NgIcon, NgOptimizedImage],
+  imports: [
+    NgIcon,
+    NgOptimizedImage,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmCardImports,
+  ],
   templateUrl: './user-routes-summary.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
