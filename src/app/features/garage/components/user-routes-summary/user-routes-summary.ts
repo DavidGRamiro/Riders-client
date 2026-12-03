@@ -1,7 +1,17 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowRight, lucideBike, lucideClock, lucideDownload, lucideHeart, lucideMountain } from '@ng-icons/lucide';
+import { lucideArrowRight, lucideBike, lucideCalendarDays, lucideClock, lucideDownload, lucideHeart, lucideMountain } from '@ng-icons/lucide';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { RouteService } from '../../../routes/services/route-service';
+import { firstValueFrom } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { LatLngTuple, TapHoldHandler } from 'leaflet';
+import { toast } from '@spartan-ng/brain/sonner';
+import { RouteMap, RouteMapMarker } from '../../../routes/components/ai-route-details/route-map/route-map';
+import { RouteAiResponse } from '../../../routes/interfaces/route-ai.interface';
 
 
 const imageUrl = (id: string, width = 1400) =>
@@ -9,7 +19,14 @@ const imageUrl = (id: string, width = 1400) =>
 
 @Component({
   selector: 'app-user-routes-summary',
-  imports: [NgIcon, NgOptimizedImage],
+  imports: [
+    NgIcon,
+    NgOptimizedImage,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmCardImports,
+    RouteMap
+],
   templateUrl: './user-routes-summary.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -17,45 +34,34 @@ const imageUrl = (id: string, width = 1400) =>
       lucideArrowRight,
       lucideDownload,
       lucideBike,
+      lucideCalendarDays,
       lucideClock,
       lucideHeart,
       lucideMountain
     })
   ]
 })
-export class UserRoutesSummary {
+export class UserRoutesSummary implements OnInit {
+  
+  private _routeService = inject(RouteService)
 
+  public totalRoutes = signal<number>(0)
+  public routes = signal<any[]>([])
 
-    protected readonly createdRoutes = [
-    {
-      id: 'trans-pirineos',
-      tag: 'OFF-ROAD 60% · DIFICULTAD MEDIA',
-      title: 'Trans-Pirineos Sección Axial',
-      description: 'Puertos de montaña, grava técnica y pistas forestales de altura.',
-      graphPath:
-        'M0 66 C24 60 44 56 68 50 C92 44 112 32 136 28 C160 24 180 30 204 42 C228 54 248 62 272 56 C296 50 316 34 340 26 C360 20 380 34 400 58',
-      elevationStart: '340m',
-      elevationMax: '2.180m',
-      elevationEnd: '1.940m',
-      distance: '342 km',
-      duration: '6h 15m',
-      likes: 89,
-    },
-    {
-      id: 'coll-de-rates',
-      tag: 'ASFALTO PURO · CURVAS RÁPIDAS',
-      title: 'Coll de Rates & Puerto de Tudons',
-      description: 'Carretera de montaña revirada con asfalto impecable y curvas enlazadas.',
-      graphPath:
-        'M0 62 C20 60 38 58 58 52 C78 46 98 34 120 30 C142 26 162 34 184 46 C206 58 226 62 248 58 C270 54 288 38 310 28 C330 20 350 30 372 50 C384 58 392 62 400 64',
-      elevationStart: '120m',
-      elevationMax: '1.020m',
-      elevationEnd: '450m',
-      distance: '186 km',
-      duration: '3h 10m',
-      likes: 142,
-    },
-  ];
+  ngOnInit(): void {
+    this.loadRoutes()
+  }
+
+  private async loadRoutes(){
+    try {
+      const { count, results } = await firstValueFrom(this._routeService.getRoutesAiUser())
+      this.totalRoutes.set(count)
+      this.routes.set(results)
+    } catch (error) {
+      const err = error as HttpErrorResponse
+      toast.error(err?.error.detail ?? 'No se han podido cargar las rutas del usuario')      
+    }
+  }
 
   protected readonly savedRoute = {
     badge: 'EXPEDICIÓN ALPINA',
@@ -75,6 +81,71 @@ export class UserRoutesSummary {
 
   protected toggleSync(): void {
     this.syncEnabled.update((enabled) => !enabled);
+  }
+
+  /** Formatea una duración en segundos a un texto legible (p. ej. `2h 15m`). */
+  formatDuration(duration: number | null | undefined): string {
+    if (duration == null || Number.isNaN(duration)) {
+      return '—';
+    }
+
+    const totalSeconds = Math.max(0, Math.floor(duration));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) {
+      return `${hours}h ${minutes.toString().padStart(2, '0')}m`;
+    }
+    if (minutes > 0) {
+      return `${minutes}m ${seconds.toString().padStart(2, '0')}s`;
+    }
+    return `${seconds}s`;
+  }
+
+  /** Formatea una fecha ISO mostrando día, hora, minutos y segundos. */
+  formatCreatedAt(value: string | null | undefined): string {
+    if (!value) {
+      return '—';
+    }
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return '—';
+    }
+
+    return new Intl.DateTimeFormat('es-ES', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }).format(date);
+  }
+
+  /** Formatea las coordenadas para el componente de mapa */
+  public formatCoords(coords: RouteAiResponse['coords']): LatLngTuple[] {
+    return coords.map(({ lat, lon }) => [lat, lon]);
+  }
+
+  /** Construye los marcadores del mapa a partir de las coordenadas. */
+  public formatMarkers(coords: RouteAiResponse['way_points_coords']): RouteMapMarker[] {
+    if (!Array.isArray(coords)) {
+      return []
+    }
+    return coords.map((coord) => ({
+      position: [coord.lat, coord.lon],
+      label: coord.name
+    }))
+  }
+
+    /** Devuelve un título basado en el primer y último waypoint. */
+  public getTitle(waypoints : string[]){
+    if(waypoints.length > 0){
+      return waypoints[0] + ' - ' + waypoints[waypoints.length - 1]
+    }
+    return 'Ruta generada por Inteligencia Artifical'
   }
 
 
