@@ -85,7 +85,6 @@ export class UserBikes implements OnInit{
   private async getUserBikes(){
     try {
       const results = await firstValueFrom(this._bikes.getListBikes())
-      console.log(results);
       this.userBikes.set(results)
     } catch (error) {
       const err = error as HttpErrorResponse;

@@ -55,7 +55,6 @@ export class UserRoutesSummary implements OnInit {
   private async loadRoutes(){
     try {
       const { count, results } = await firstValueFrom(this._routeService.getRoutesAiUser())
-      console.log(results);
       this.totalRoutes.set(count)
       this.routes.set(results)
     } catch (error) {
